@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Well Do You Know Me? 💕</title>
+    <meta name="description"
+        content="A romantic couple quiz game — create custom questions and test how well your partner knows you!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ============ RESET & BASE ============ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --pink: #ff4d6d;
+            --pink-light: #ff8fab;
+            --purple: #c77dff;
+            --cream: #f8edeb;
+            --bg-grad: linear-gradient(135deg, #ffe0e6 0%, #f3e8ff 50%, #ffe0e6 100%);
+            --glass-bg: rgba(255, 255, 255, 0.35);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 8px 32px rgba(199, 125, 255, 0.18);
+            --radius: 24px;
+            --font: 'Poppins', sans-serif;
+            --text: #3d1a4f;
+            --text-light: #7a5195;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-grad);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.5s, color 0.5s;
+        }
+
+        /* Dark mode */
+        body.dark {
+            --bg-grad: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 50%, #1a0a2e 100%);
+            --glass-bg: rgba(30, 15, 50, 0.55);
+            --glass-border: rgba(100, 60, 160, 0.35);
+            --glass-shadow: 0 8px 32px rgba(80, 30, 140, 0.3);
+            --text: #f0e0ff;
+            --text-light: #c9a5e8;
+            --cream: #2a1740;
+            background: var(--bg-grad);
+            color: var(--text);
+        }
+
+        /* ============ HEART PARTICLES CANVAS ============ */
+        #heartCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============ LAYOUT ============ */
+        .app-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ============ TOPBAR ============ */
+        .topbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px 24px;
+            gap: 12px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .topbar-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: var(--glass-shadow);
+            color: var(--text);
+        }
+
+        .topbar-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 20px rgba(199, 125, 255, 0.35);
+        }
+
+        #secretCounter {
+            display: none;
+        }
+
+        /* ============ PAGE CONTAINER ============ */
+        .page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 80px 20px 40px;
+            flex: 1;
+            animation: fadeSlideIn 0.6s ease;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ GLASS CARD ============ */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--glass-shadow);
+            padding: 40px;
+            width: 100%;
+            max-width: 620px;
+        }
+
+        /* ============ TYPOGRAPHY ============ */
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 800;
+            line-height: 1.25;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        p,
+        label {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            text-align: center;
+            margin-top: 8px;
+            font-weight: 400;
+        }
+
+        /* ============ BUTTONS ============ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 36px;
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pink), var(--purple));
+            color: #fff;
+            box-shadow: 0 6px 24px rgba(255, 77, 109, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 36px rgba(255, 77, 109, 0.45);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: var(--pink);
+            border: 2px solid var(--pink-light);
+            box-shadow: 0 4px 16px rgba(255, 143, 171, 0.18);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 77, 109, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        /* ============ INPUTS ============ */
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1.5px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.45);
+            font-family: var(--font);
+            font-size: 0.95rem;
+            color: var(--text);
+            transition: border 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(6px);
+        }
+
+        body.dark input[type="text"],
+        body.dark textarea {
+            background: rgba(30, 15, 60, 0.5);
+            border-color: rgba(140, 80, 220, 0.3);
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(199, 125, 255, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* ============ HOME PAGE ============ */
+        #home .hero {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        #home .hero-emoji {
+            font-size: clamp(3rem, 8vw, 5rem);
+            display: block;
+            margin-bottom: 16px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        .couple-illustration {
+            width: clamp(180px, 40vw, 280px);
+            margin: 28px auto 0;
+            display: block;
+            filter: drop-shadow(0 8px 24px rgba(199, 125, 255, 0.25));
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        /* ============ CREATE QUIZ PAGE ============ */
+        .question-block {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            transition: transform 0.25s;
+        }
+
+        body.dark .question-block {
+            background: rgba(40, 20, 70, 0.35);
+            border-color: rgba(120, 60, 200, 0.2);
+        }
+
+        .question-block:hover {
+            transform: translateY(-2px);
+        }
+
+        .question-block .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .remove-q-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--pink);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .remove-q-btn:hover {
+            transform: scale(1.3);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .option-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .option-row input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            border-radius: 12px;
+        }
+
+        .option-row input[type="radio"] {
+            accent-color: var(--pink);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .correct-label {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        .add-q-btn {
+            text-align: center;
+            padding: 14px;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 2px dashed var(--pink-light);
+            color: var(--pink);
+            background: transparent;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.2s;
+            width: 100%;
+        }
+
+        .add-q-btn:hover {
+            background: rgba(255, 77, 109, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Share link area */
+        .share-area {
+            text-align: center;
+            animation: fadeSlideIn 0.5s ease;
+        }
+
+        .share-link-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 14px;
+            padding: 6px;
+            border: 1px solid var(--glass-border);
+        }
+
+        body.dark .share-link-box {
+            background: rgba(40, 20, 70, 0.4);
+        }
+
+        .share-link-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px;
+            font-family: var(--font);
+            font-size: 0.85rem;
+            color: var(--text);
+        }
+
+        .share-link-box input:focus {
+            outline: none;
+        }
+
+        .copy-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--pink), var(--purple));
+            color: #fff;
+            font-family: var(--font);
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .copy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ============ PLAY QUIZ PAGE ============ */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        body.dark .progress-container {
+            background: rgba(60, 30, 100, 0.3);
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 8px;
+            background: linear-gradient(90deg, var(--pink), var(--purple));
+            transition: width 0.5s ease;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #4ade80, #fbbf24, var(--pink));
+            transition: width 0.15s linear;
+        }
+
+        .quiz-question-text {
+            font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+            font-weight: 600;
+            text-align: center;
+            margin: 16px 0 24px;
+            min-height: 60px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quiz-option {
+            padding: 16px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.35);
+            border: 2px solid transparent;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: left;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.dark .quiz-option {
+            background: rgba(50, 25, 80, 0.4);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--purple);
+            transform: translateX(6px);
+            box-shadow: 0 4px 20px rgba(199, 125, 255, 0.2);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--pink);
+            background: rgba(255, 77, 109, 0.12);
+        }
+
+        .quiz-option.correct {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.15);
+        }
+
+        .quiz-option.wrong {
+            border-color: #f87171;
+            background: rgba(248, 113, 113, 0.15);
+        }
+
+        .q-counter {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 16px;
+        }
+
+        /* ============ RESULT PAGE ============ */
+        .result-score {
+            font-size: clamp(3rem, 10vw, 5rem);
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, var(--pink), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-msg {
+            font-size: clamp(1rem, 2.8vw, 1.3rem);
+            text-align: center;
+            margin: 16px 0;
+            font-weight: 500;
+            min-height: 50px;
+        }
+
+        .result-custom {
+            text-align: center;
+            font-style: italic;
+            color: var(--text-light);
+            margin: 20px 0;
+            padding: 16px;
+            border-radius: 16px;
+            background: rgba(199, 125, 255, 0.08);
+            border-left: 4px solid var(--purple);
+        }
+
+        .result-emoji {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 12px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Confetti canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        /* ============ SECRET MESSAGE ============ */
+        .secret-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .secret-overlay.show {
+            display: flex;
+        }
+
+        .secret-card {
+            background: linear-gradient(135deg, #ff4d6d, #c77dff);
+            border-radius: 28px;
+            padding: 50px 40px;
+            text-align: center;
+            color: #fff;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: scaleIn 0.5s ease;
+        }
+
+        .secret-card h2 {
+            color: #fff;
+            font-size: 1.8rem;
+        }
+
+        .secret-card p {
+            font-size: 1.1rem;
+            margin-top: 12px;
+            opacity: 0.9;
+        }
+
+        .secret-close {
+            margin-top: 24px;
+            padding: 10px 28px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            font-family: var(--font);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .secret-close:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ============ FLOATING EMOJI REACTIONS ============ */
+        .float-emoji {
+            position: fixed;
+            font-size: 1.8rem;
+            pointer-events: none;
+            z-index: 150;
+            animation: emojiFloat 1.2s ease-out forwards;
+        }
+
+        @keyframes emojiFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-120px) scale(0.5);
+            }
+        }
+
+        /* ============ MUSIC TOGGLE ============ */
+        .music-playing {
+            animation: musicPulse 0.8s infinite alternate;
+        }
+
+        @keyframes musicPulse {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.15);
+            }
+        }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 600px) {
+            .glass {
+                padding: 28px 18px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                padding: 12px 28px;
+                font-size: 0.92rem;
+            }
+
+            .topbar {
+                padding: 10px 14px;
+            }
+
+            .topbar-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 17px;
+            }
+
+            .share-link-box {
+                flex-direction: column;
+            }
+
+            .share-link-box input {
+                text-align: center;
+            }
+        }
+
+        /* ============ COUPLE SVG ILLUSTRATION ============ */
+        .couple-svg-wrap {
+            text-align: center;
+            margin: 24px 0;
+        }
+
+        .couple-svg-wrap svg {
+            max-width: 240px;
+            width: 60%;
+            height: auto;
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        /* ============ ANSWER FEEDBACK POPUP ============ */
+        .feedback-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            z-index: 300;
+            pointer-events: none;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 32px 48px;
+            text-align: center;
+            opacity: 0;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .feedback-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .feedback-popup.correct {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.15);
+            box-shadow: 0 16px 48px rgba(74, 222, 128, 0.3);
+        }
+
+        .feedback-popup.wrong {
+            border-color: #f87171;
+            background: rgba(248, 113, 113, 0.15);
+            box-shadow: 0 16px 48px rgba(248, 113, 113, 0.3);
+        }
+
+        body.dark .feedback-popup.correct {
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        body.dark .feedback-popup.wrong {
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        .feedback-emoji {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .feedback-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .feedback-sub {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* ============ CORRECT ANSWER INDICATOR (Create) ============ */
+        .option-row.is-correct {
+            background: rgba(74, 222, 128, 0.12);
+            border-radius: 12px;
+            padding: 4px 8px;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        body.dark .option-row.is-correct {
+            background: rgba(74, 222, 128, 0.08);
+        }
+
+        .correct-label {
+            font-size: 0.75rem;
+            color: #16a34a;
+            font-weight: 600;
+            white-space: nowrap;
+            padding: 2px 8px;
+            background: rgba(74, 222, 128, 0.15);
+            border-radius: 8px;
+        }
+
+        /* ============ PRE-BUILT QUIZ CARDS ============ */
+        .prebuilt-section {
+            margin-top: 32px;
+            width: 100%;
+        }
+
+        .prebuilt-section h3 {
+            text-align: center;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .prebuilt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .prebuilt-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .prebuilt-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(199, 125, 255, 0.25);
+            border-color: var(--purple);
+        }
+
+        .prebuilt-card .card-emoji {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .prebuilt-card .card-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .prebuilt-card .card-desc {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Heart Particle Canvas -->
+    <canvas id="heartCanvas"></canvas>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Secret Message Overlay -->
+    <div class="secret-overlay" id="secretOverlay">
+        <div class="secret-card">
+            <div style="font-size:3.5rem;margin-bottom:12px">💖</div>
+            <h2>I Love You More Than You Know ❤️</h2>
+            <p>You found the secret message! You're truly special. 🥰</p>
+            <button class="secret-close"
+                onclick="document.getElementById('secretOverlay').classList.remove('show')">Close 💕</button>
+        </div>
+    </div>
+
+    <!-- Background Music (royalty-free romantic melody – short base64 silence as placeholder, real audio loaded from URL) -->
+    <audio id="bgMusic" loop preload="none">
+        <source src="https://cdn.pixabay.com/audio/2024/11/29/audio_a0fdb1fd16.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="app-wrapper">
+        <!-- Topbar Controls -->
+        <div class="topbar">
+            <button class="topbar-btn" id="heartSecretBtn" title="💕" onclick="handleSecretClick()">💕</button>
+            <button class="topbar-btn" id="musicToggle" title="Toggle music" onclick="toggleMusic()">🎵</button>
+            <button class="topbar-btn" id="darkToggle" title="Toggle dark mode" onclick="toggleDark()">🌙</button>
+        </div>
+
+        <!-- ====== HOME PAGE ====== -->
+        <div class="page active" id="home">
+            <div class="glass" style="text-align:center">
+                <span class="hero-emoji">💑</span>
+                <h1>Let's See How Well You Really Know Me 😉💕</h1>
+                <p class="subtitle">Create a fun quiz for your partner and see if they really pay attention! 💘</p>
+
+                <!-- Inline Couple SVG Illustration -->
+                <div class="couple-svg-wrap">
+                    <svg viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Shared heart -->
+                        <path
+                            d="M200 280 C200 280 100 200 100 150 C100 110 140 80 170 100 C185 112 195 130 200 145 C205 130 215 112 230 100 C260 80 300 110 300 150 C300 200 200 280 200 280Z"
+                            fill="url(#heartGrad)" opacity="0.25" />
+                        <!-- Person 1 -->
+                        <circle cx="155" cy="140" r="32" fill="#ff8fab" />
+                        <rect x="135" y="175" rx="18" width="40" height="70" fill="#ff8fab" />
+                        <circle cx="148" cy="134" r="3" fill="#3d1a4f" />
+                        <circle cx="163" cy="134" r="3" fill="#3d1a4f" />
+                        <path d="M150 146 Q155 152 161 146" stroke="#3d1a4f" stroke-width="2" fill="none"
+                            stroke-linecap="round" />
+                        <!-- Hair person 1 -->
+                        <path d="M123 130 C123 100 155 78 170 95 C185 78 190 110 187 130" fill="#3d1a4f"
+                            opacity="0.7" />
+                        <!-- Person 2 -->
+                        <circle cx="245" cy="140" r="32" fill="#c77dff" />
+                        <rect x="225" y="175" rx="18" width="40" height="70" fill="#c77dff" />
+                        <circle cx="238" cy="134" r="3" fill="#3d1a4f" />
+                        <circle cx="253" cy="134" r="3" fill="#3d1a4f" />
+                        <path d="M240 146 Q245 152 251 146" stroke="#3d1a4f" stroke-width="2" fill="none"
+                            stroke-linecap="round" />
+                        <!-- Hair person 2 -->
+                        <path d="M213 125 C215 95 240 78 260 95 C275 80 280 115 277 130" fill="#3d1a4f" opacity="0.7" />
+                        <!-- Arms reaching -->
+                        <line x1="175" y1="200" x2="225" y2="200" stroke="#ff8fab" stroke-width="8"
+                            stroke-linecap="round" opacity="0.7" />
+                        <!-- Floating mini hearts -->
+                        <text x="190" y="105" font-size="22" text-anchor="middle">💕</text>
+                        <text x="210" y="90" font-size="16" text-anchor="middle">✨</text>
+                        <defs>
+                            <linearGradient id="heartGrad" x1="100" y1="80" x2="300" y2="280"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#ff4d6d" />
+                                <stop offset="1" stop-color="#c77dff" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="showPage('create')">✨ Create Quiz</button>
+                    <button class="btn btn-secondary" onclick="showPage('play')">🎮 Start Quiz</button>
+                </div>
+
+                <!-- Pre-built Quiz Templates -->
+                <div class="prebuilt-section">
+                    <h3>🎁 Try a Pre-built Quiz</h3>
+                    <div class="prebuilt-grid">
+                        <div class="prebuilt-card" onclick="loadPrebuiltQuiz('romantic')">
+                            <span class="card-emoji">💕</span>
+                            <div class="card-title">Romantic Trivia</div>
+                            <div class="card-desc">Classic love questions</div>
+                        </div>
+                        <div class="prebuilt-card" onclick="loadPrebuiltQuiz('funny')">
+                            <span class="card-emoji">😂</span>
+                            <div class="card-title">Fun & Silly</div>
+                            <div class="card-desc">Quirky couple questions</div>
+                        </div>
+                        <div class="prebuilt-card" onclick="loadPrebuiltQuiz('deep')">
+                            <span class="card-emoji">🌙</span>
+                            <div class="card-title">Deep Connection</div>
+                            <div class="card-desc">How well do you really know me?</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== CREATE QUIZ PAGE ====== -->
+        <div class="page" id="create">
+            <div class="glass" id="createForm">
+                <h2>Create Your Quiz 💌</h2>
+                <p class="subtitle">Add questions only you would know the answers to!</p>
+
+                <div class="form-group" style="margin-top:24px">
+                    <label>Your Name 💕</label>
+                    <input type="text" id="creatorName" placeholder="e.g. Babe, Jaan, Cutie..." maxlength="30">
+                </div>
+
+                <div id="questionsContainer"></div>
+
+                <button class="add-q-btn" id="addQBtn" onclick="addQuestion()">+ Add Question</button>
+
+                <div class="form-group" style="margin-top:24px">
+                    <label>Custom Romantic Message for Results 💬</label>
+                    <textarea id="customMsg" placeholder="e.g. I love you no matter what your score is 🥰"></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="showPage('home')">← Back</button>
+                    <button class="btn btn-primary" onclick="generateQuiz()">Generate Link 🔗</button>
+                </div>
+            </div>
+
+            <!-- Share area (hidden initially) -->
+            <div class="glass share-area" id="shareArea" style="display:none; margin-top:24px">
+                <h2>Send this link to your love 😏❤️</h2>
+                <p class="subtitle">Copy the link below and challenge your partner!</p>
+                <div class="share-link-box">
+                    <input type="text" id="shareLink" readonly>
+                    <button class="copy-btn" onclick="copyLink()">📋 Copy</button>
+                </div>
+                <div class="btn-group" style="margin-top:18px">
+                    <button class="btn btn-secondary" onclick="shareWhatsApp()">💬 WhatsApp</button>
+                    <button class="btn btn-primary" onclick="showPage('home')">🏠 Home</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== PLAY QUIZ PAGE ====== -->
+        <div class="page" id="play">
+            <div class="glass" id="playArea">
+                <div id="quizNotFound" style="text-align:center; display:none;">
+                    <div style="font-size:3rem; margin-bottom:12px">😢</div>
+                    <h2>No quiz found!</h2>
+                    <p class="subtitle">Ask your partner to send you the quiz link 💕</p>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="showPage('home')">🏠 Go Home</button>
+                    </div>
+                </div>
+
+                <div id="quizActive" style="display:none;">
+                    <h2 id="partnerLabel"></h2>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+                    </div>
+                    <div class="timer-bar">
+                        <div class="timer-fill" id="timerFill" style="width:100%"></div>
+                    </div>
+                    <div class="quiz-question-text" id="quizQuestionText"></div>
+                    <div class="quiz-options" id="quizOptions"></div>
+                    <p class="q-counter" id="qCounter"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Answer Feedback Popup -->
+        <div class="feedback-popup" id="feedbackPopup">
+            <span class="feedback-emoji" id="feedbackEmoji"></span>
+            <div class="feedback-text" id="feedbackText"></div>
+            <div class="feedback-sub" id="feedbackSub"></div>
+        </div>
+
+        <!-- ====== RESULT PAGE ====== -->
+        <div class="page" id="result">
+            <div class="glass" style="text-align:center">
+                <div class="result-emoji" id="resultEmoji"></div>
+                <div class="result-score" id="resultScore"></div>
+                <div class="result-msg" id="resultMsg"></div>
+                <div class="result-custom" id="resultCustom" style="display:none"></div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="tryAgain()">🔄 Try Again</button>
+                    <button class="btn btn-secondary" onclick="showPage('home')">🏠 Home</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">Made with ❤️ for someone special</div>
+    </div>
+
+    <script>
+        /* ============================================================
+           HOW WELL DO YOU KNOW ME? — Full Interactive SPA
+           ============================================================ */
+
+        // ---- State ----
+        let currentPage = 'home';
+        let questionCount = 0;
+        const MAX_QUESTIONS = 10;
+        const MIN_QUESTIONS = 5;
+        let quizData = null;
+        let currentQ = 0;
+        let score = 0;
+        let timerInterval = null;
+        let secretClicks = 0;
+        let musicPlaying = false;
+
+        // ---- Init ----
+        document.addEventListener('DOMContentLoaded', () => {
+            initHearts();
+            // Add initial 5 questions
+            for (let i = 0; i < MIN_QUESTIONS; i++) addQuestion();
+            // Check if there's a quiz in URL hash
+            checkURLForQuiz();
+        });
+
+        // ---- PAGE ROUTING ----
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const el = document.getElementById(page);
+            if (el) { el.classList.add('active'); el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; }
+            currentPage = page;
+            if (page === 'play') loadQuizFromStorage();
+        }
+
+        // ---- HEART PARTICLE CANVAS ----
+        function initHearts() {
+            const canvas = document.getElementById('heartCanvas');
+            const ctx = canvas.getContext('2d');
+            let hearts = [];
+            const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+            resize(); window.addEventListener('resize', resize);
+
+            class Heart {
+                constructor() { this.reset(); }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = canvas.height + 20;
+                    this.size = Math.random() * 16 + 8;
+                    this.speed = Math.random() * 1.2 + 0.4;
+                    this.opacity = Math.random() * 0.4 + 0.15;
+                    this.drift = (Math.random() - 0.5) * 0.8;
+                    this.rotation = Math.random() * Math.PI * 2;
+                    this.rotSpeed = (Math.random() - 0.5) * 0.03;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.opacity;
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    ctx.fillStyle = ['#ff4d6d', '#ff8fab', '#c77dff', '#ffb3c6'][Math.floor(this.size) % 4];
+                    ctx.beginPath();
+                    const s = this.size;
+                    ctx.moveTo(0, -s * 0.3);
+                    ctx.bezierCurveTo(-s * 0.5, -s, -s, -s * 0.4, 0, s * 0.5);
+                    ctx.bezierCurveTo(s, -s * 0.4, s * 0.5, -s, 0, -s * 0.3);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                update() {
+                    this.y -= this.speed;
+                    this.x += this.drift;
+                    this.rotation += this.rotSpeed;
+                    if (this.y < -30) this.reset();
+                }
+            }
+            for (let i = 0; i < 30; i++) { const h = new Heart(); h.y = Math.random() * canvas.height; hearts.push(h); }
+            (function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hearts.forEach(h => { h.update(); h.draw(); });
+                requestAnimationFrame(animate);
+            })();
+        }
+
+        // ---- CREATE QUIZ ----
+        function addQuestion() {
+            if (questionCount >= MAX_QUESTIONS) return;
+            questionCount++;
+            const idx = questionCount;
+            const container = document.getElementById('questionsContainer');
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.id = `qBlock${idx}`;
+            block.innerHTML = `
+            <div class="q-header">
+                <h3>Question ${idx} 💭</h3>
+                ${idx > MIN_QUESTIONS ? `<button class="remove-q-btn" onclick="removeQuestion(${idx})">✕</button>` : ''}
+            </div>
+            <div class="form-group">
+                <input type="text" id="q${idx}" placeholder="Ask something only you'd know..." maxlength="200">
+            </div>
+            <div class="options-grid">
+                ${[1, 2, 3, 4].map(o => `
+                <div class="option-row ${o === 1 ? 'is-correct' : ''}" id="optRow${idx}_${o}">
+                    <input type="radio" name="correct${idx}" value="${o}" ${o === 1 ? 'checked' : ''}
+                        onchange="updateCorrectHighlight(${idx})">
+                    <input type="text" id="q${idx}o${o}" placeholder="Option ${o}" maxlength="100">
+                    <span class="correct-label" style="${o === 1 ? '' : 'display:none'}" id="correctLabel${idx}_${o}">✓ Correct</span>
+                </div>`).join('')}
+            </div>
+        `;
+            container.appendChild(block);
+            if (questionCount >= MAX_QUESTIONS) document.getElementById('addQBtn').style.display = 'none';
+            block.style.animation = 'fadeSlideIn 0.4s ease';
+        }
+
+        function removeQuestion(idx) {
+            const block = document.getElementById(`qBlock${idx}`);
+            if (block) { block.remove(); questionCount--; renumberQuestions(); }
+            if (questionCount < MAX_QUESTIONS) document.getElementById('addQBtn').style.display = '';
+        }
+
+        function renumberQuestions() {
+            const blocks = document.querySelectorAll('#questionsContainer .question-block');
+            blocks.forEach((b, i) => {
+                const num = i + 1;
+                b.querySelector('h3').textContent = `Question ${num} 💭`;
+            });
+        }
+
+        function generateQuiz() {
+            const name = document.getElementById('creatorName').value.trim();
+            if (!name) return shakeAndAlert('creatorName', 'Please enter your name! 💕');
+            const customMsg = document.getElementById('customMsg').value.trim();
+            const blocks = document.querySelectorAll('#questionsContainer .question-block');
+            if (blocks.length < MIN_QUESTIONS) return alert(`Please add at least ${MIN_QUESTIONS} questions! 💭`);
+
+            const questions = [];
+            for (let i = 0; i < blocks.length; i++) {
+                const block = blocks[i];
+                const qInput = block.querySelector('input[type="text"]');
+                const qText = qInput.value.trim();
+                if (!qText) return shakeAndAlert(qInput, `Question ${i + 1} is empty! 💭`);
+
+                const optInputs = block.querySelectorAll('.option-row input[type="text"]');
+                const opts = [];
+                for (let j = 0; j < optInputs.length; j++) {
+                    const v = optInputs[j].value.trim();
+                    if (!v) return shakeAndAlert(optInputs[j], `Option ${j + 1} in Q${i + 1} is empty!`);
+                    opts.push(v);
+                }
+                const correctRadio = block.querySelector('input[type="radio"]:checked');
+                const correct = correctRadio ? parseInt(correctRadio.value) - 1 : 0;
+                questions.push({ q: qText, o: opts, c: correct });
+            }
+
+            const quiz = { name, questions, msg: customMsg, created: Date.now() };
+            const id = generateId();
+            saveQuiz(id, quiz);
+
+            const link = `${window.location.origin}${window.location.pathname}#quiz=${id}`;
+            document.getElementById('shareLink').value = link;
+            document.getElementById('createForm').style.display = 'none';
+            document.getElementById('shareArea').style.display = '';
+        }
+
+        function shakeAndAlert(el, msg) {
+            const element = typeof el === 'string' ? document.getElementById(el) : el;
+            element.style.animation = 'none'; element.offsetHeight;
+            element.style.animation = 'shake 0.4s ease';
+            element.style.borderColor = 'var(--pink)';
+            setTimeout(() => { element.style.borderColor = ''; element.style.animation = ''; }, 600);
+            alert(msg);
+        }
+
+        function generateId() {
+            return Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+        }
+
+        function saveQuiz(id, quiz) {
+            const quizzes = JSON.parse(localStorage.getItem('loveQuizzes') || '{}');
+            quizzes[id] = quiz;
+            localStorage.setItem('loveQuizzes', JSON.stringify(quizzes));
+        }
+
+        function copyLink() {
+            const input = document.getElementById('shareLink');
+            input.select();
+            navigator.clipboard.writeText(input.value).then(() => {
+                const btn = input.nextElementSibling;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => btn.textContent = '📋 Copy', 2000);
+            });
+        }
+
+        function shareWhatsApp() {
+            const link = document.getElementById('shareLink').value;
+            const text = encodeURIComponent(`Hey babe! 💕 Take this quiz and prove how well you know me 😏💗\n\n${link}`);
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        // ---- PLAY QUIZ ----
+        function checkURLForQuiz() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#quiz=')) {
+                const id = hash.replace('#quiz=', '');
+                const quizzes = JSON.parse(localStorage.getItem('loveQuizzes') || '{}');
+                if (quizzes[id]) {
+                    quizData = quizzes[id];
+                    showPage('play');
+                }
+            }
+        }
+
+        function loadQuizFromStorage() {
+            if (!quizData) {
+                // Try URL hash
+                const hash = window.location.hash;
+                if (hash.startsWith('#quiz=')) {
+                    const id = hash.replace('#quiz=', '');
+                    const quizzes = JSON.parse(localStorage.getItem('loveQuizzes') || '{}');
+                    if (quizzes[id]) { quizData = quizzes[id]; }
+                }
+            }
+            if (!quizData) {
+                document.getElementById('quizNotFound').style.display = '';
+                document.getElementById('quizActive').style.display = 'none';
+                return;
+            }
+            document.getElementById('quizNotFound').style.display = 'none';
+            document.getElementById('quizActive').style.display = '';
+            document.getElementById('partnerLabel').textContent = `${quizData.name}'s Quiz 💘`;
+            currentQ = 0; score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQ >= quizData.questions.length) { showResult(); return; }
+            const q = quizData.questions[currentQ];
+            const total = quizData.questions.length;
+            const progress = ((currentQ) / total) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('quizQuestionText').textContent = q.q;
+            document.getElementById('qCounter').textContent = `Question ${currentQ + 1} of ${total}`;
+
+            const optContainer = document.getElementById('quizOptions');
+            optContainer.innerHTML = '';
+            q.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.textContent = opt;
+                btn.onclick = () => selectAnswer(i, btn);
+                optContainer.appendChild(btn);
+            });
+            // Animate in
+            optContainer.style.animation = 'none'; optContainer.offsetHeight; optContainer.style.animation = 'fadeSlideIn 0.4s ease';
+
+            // Start timer
+            startTimer();
+        }
+
+        let timerValue = 100;
+        const TIMER_SECONDS = 15;
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerValue = 100;
+            const fill = document.getElementById('timerFill');
+            fill.style.width = '100%';
+            const step = 100 / (TIMER_SECONDS * 10);
+            timerInterval = setInterval(() => {
+                timerValue -= step;
+                fill.style.width = `${Math.max(0, timerValue)}%`;
+                if (timerValue <= 0) {
+                    clearInterval(timerInterval);
+                    autoFail();
+                }
+            }, 100);
+        }
+
+        function autoFail() {
+            // Time's up — auto-advance with no score
+            const btns = document.querySelectorAll('.quiz-option');
+            const correct = quizData.questions[currentQ].c;
+            btns.forEach((b, i) => {
+                b.style.pointerEvents = 'none';
+                if (i === correct) b.classList.add('correct');
+            });
+            spawnEmoji('⏰');
+            setTimeout(nextQuestion, 1200);
+        }
+
+        function selectAnswer(idx, btn) {
+            clearInterval(timerInterval);
+            const correct = quizData.questions[currentQ].c;
+            const btns = document.querySelectorAll('.quiz-option');
+            btns.forEach(b => b.style.pointerEvents = 'none');
+
+            if (idx === correct) {
+                btn.classList.add('correct');
+                score++;
+                spawnEmoji('💖');
+                showFeedback(true);
+            } else {
+                btn.classList.add('wrong');
+                btns[correct].classList.add('correct');
+                spawnEmoji('😢');
+                showFeedback(false);
+            }
+            setTimeout(nextQuestion, 2200);
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            showQuestion();
+        }
+
+        // ---- RESULT ----
+        function showResult() {
+            clearInterval(timerInterval);
+            const total = quizData.questions.length;
+            const pct = Math.round((score / total) * 100);
+
+            showPage('result');
+            document.getElementById('progressBar').style.width = '100%';
+
+            // Score with typing effect
+            document.getElementById('resultScore').textContent = `${pct}%`;
+
+            let emoji, msg;
+            if (pct === 100) {
+                emoji = '😍💍'; msg = "OMG 😍 You know me better than I know myself! Marry me already 💍❤️";
+            } else if (pct >= 70) {
+                emoji = '👀💕'; msg = "Okayyyy 👀 Not bad! You really pay attention huh 😌💕";
+            } else if (pct >= 40) {
+                emoji = '🤨📅'; msg = "Hmmmm 🤨 We need more date nights!";
+            } else {
+                emoji = '😤😂'; msg = "Excuse me??? 😤 Do you even love me?! 😂";
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            typeText('resultMsg', msg, 40);
+
+            // Custom message
+            if (quizData.msg) {
+                const customEl = document.getElementById('resultCustom');
+                customEl.style.display = '';
+                customEl.textContent = `"${quizData.msg}" — ${quizData.name} 💕`;
+            }
+
+            // Confetti if > 80%
+            if (pct >= 80) launchConfetti();
+        }
+
+        function tryAgain() {
+            currentQ = 0; score = 0;
+            showPage('play');
+        }
+
+        // Typing effect
+        function typeText(elId, text, speed) {
+            const el = document.getElementById(elId);
+            el.textContent = '';
+            let i = 0;
+            const type = () => {
+                if (i < text.length) { el.textContent += text[i]; i++; setTimeout(type, speed); }
+            };
+            type();
+        }
+
+        // ---- CONFETTI ----
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const colors = ['#ff4d6d', '#ff8fab', '#c77dff', '#fbbf24', '#4ade80', '#ffffff'];
+            const particles = [];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 4 + 2,
+                    spin: Math.random() * 0.2 - 0.1,
+                    angle: Math.random() * Math.PI * 2,
+                    drift: (Math.random() - 0.5) * 2,
+                });
+            }
+
+            let frame = 0;
+            function drawConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.y += p.speed;
+                    p.x += p.drift;
+                    p.angle += p.spin;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 200) requestAnimationFrame(drawConfetti);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            drawConfetti();
+        }
+
+        // ---- FLOATING EMOJI REACTIONS ----
+        function spawnEmoji(em) {
+            const el = document.createElement('div');
+            el.className = 'float-emoji';
+            el.textContent = em;
+            el.style.left = `${Math.random() * 60 + 20}%`;
+            el.style.top = `${Math.random() * 30 + 40}%`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        // ---- DARK MODE ----
+        function toggleDark() {
+            document.body.classList.toggle('dark');
+            const btn = document.getElementById('darkToggle');
+            btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        }
+
+        // ---- MUSIC TOGGLE ----
+        function toggleMusic() {
+            const audio = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicToggle');
+            if (musicPlaying) {
+                audio.pause(); btn.classList.remove('music-playing'); btn.textContent = '🎵';
+            } else {
+                audio.volume = 0.3;
+                audio.play().catch(() => { });
+                btn.classList.add('music-playing'); btn.textContent = '🔇';
+            }
+            musicPlaying = !musicPlaying;
+        }
+
+        // ---- SECRET MESSAGE ----
+        function handleSecretClick() {
+            secretClicks++;
+            spawnEmoji('💕');
+            if (secretClicks >= 5) {
+                document.getElementById('secretOverlay').classList.add('show');
+                secretClicks = 0;
+            }
+        }
+
+        // ---- CSS Shake animation (injected) for validation ----
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 50%{transform:translateX(6px)} 75%{transform:translateX(-4px)} }`;
+        document.head.appendChild(styleSheet);
+
+        // ---- ANSWER FEEDBACK POPUP ----
+        const correctCompliments = [
+            { emoji: '🎉', text: 'Amazing!', sub: 'You really know me! 💕' },
+            { emoji: '💖', text: 'Perfect!', sub: 'You pay so much attention! 😍' },
+            { emoji: '🥰', text: 'You know me so well!', sub: 'I feel so loved right now 💗' },
+            { emoji: '✨', text: 'Nailed it!', sub: 'Are you reading my mind? 😘' },
+            { emoji: '💯', text: 'Spot on!', sub: 'You really listen when I talk! 🥹' },
+            { emoji: '🌟', text: 'Superstar!', sub: 'You remembered! That means everything 💕' },
+            { emoji: '😍', text: 'Yes! Correct!', sub: 'My heart is so full right now 💖' },
+            { emoji: '🏆', text: 'Champion!', sub: 'Nobody knows me better than you! 👑' },
+            { emoji: '💘', text: 'Aww you got it!', sub: 'This proves our connection 🔥' },
+            { emoji: '🦋', text: 'Right answer!', sub: 'You make my heart flutter! 💕' }
+        ];
+
+        const wrongMessages = [
+            { emoji: '💔', text: 'Not quite!', sub: 'But I still love you! 🥺' },
+            { emoji: '😅', text: 'Oops!', sub: 'We need more quality time together 💕' },
+            { emoji: '🤔', text: 'Wrong one!', sub: 'Pay more attention next time babe! 😏' },
+            { emoji: '😢', text: 'Aww close!', sub: 'You\'ll get the next one! I believe in you 💪' },
+            { emoji: '🙈', text: 'Not this one!', sub: 'Guess we need more date nights! 🌙' },
+            { emoji: '💭', text: 'Think again!', sub: 'But it\'s okay, nobody\'s perfect 😘' },
+            { emoji: '😔', text: 'Missed it!', sub: 'I forgive you... this time! 😤💕' },
+            { emoji: '🫣', text: 'Wrong answer!', sub: 'Maybe ask me more questions in real life 😉' }
+        ];
+
+        function showFeedback(isCorrect) {
+            const popup = document.getElementById('feedbackPopup');
+            const pool = isCorrect ? correctCompliments : wrongMessages;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+
+            document.getElementById('feedbackEmoji').textContent = pick.emoji;
+            document.getElementById('feedbackText').textContent = pick.text;
+            document.getElementById('feedbackSub').textContent = pick.sub;
+
+            popup.className = 'feedback-popup ' + (isCorrect ? 'correct' : 'wrong');
+            // Force reflow
+            popup.offsetHeight;
+            popup.classList.add('show');
+
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 1800);
+        }
+
+        // ---- CORRECT ANSWER HIGHLIGHT (Creator UX) ----
+        function updateCorrectHighlight(qIdx) {
+            // Find all option rows for this question
+            for (let o = 1; o <= 4; o++) {
+                const row = document.getElementById(`optRow${qIdx}_${o}`);
+                const label = document.getElementById(`correctLabel${qIdx}_${o}`);
+                if (!row || !label) continue;
+                const radio = row.querySelector('input[type="radio"]');
+                if (radio && radio.checked) {
+                    row.classList.add('is-correct');
+                    label.style.display = '';
+                } else {
+                    row.classList.remove('is-correct');
+                    label.style.display = 'none';
+                }
+            }
+        }
+
+        // ---- PRE-BUILT QUIZ TEMPLATES ----
+        const prebuiltQuizzes = {
+            romantic: {
+                name: 'Love Expert 💕',
+                msg: 'No matter the score, you\'re my favorite person in the world! 🥰',
+                questions: [
+                    { q: 'What is my favorite love language?', o: ['Words of Affirmation', 'Quality Time', 'Physical Touch', 'Acts of Service'], c: 1 },
+                    { q: 'Where was our first date?', o: ['A coffee shop', 'A restaurant', 'A park', 'At home'], c: 0 },
+                    { q: 'What song reminds me of you?', o: ['Perfect - Ed Sheeran', 'All of Me - John Legend', 'Thinking Out Loud', 'A Thousand Years'], c: 0 },
+                    { q: 'What is my dream vacation spot?', o: ['Paris', 'Maldives', 'Switzerland', 'Bali'], c: 2 },
+                    { q: 'What do I love most about you?', o: ['Your smile', 'Your humor', 'Your kindness', 'Everything!'], c: 3 }
+                ]
+            },
+            funny: {
+                name: 'Fun Partner 😂',
+                msg: 'Haha! This was so fun. I love being silly with you! 🤪💕',
+                questions: [
+                    { q: 'What is my guilty pleasure food?', o: ['Pizza at 2 AM', 'Ice cream from the tub', 'Spicy noodles', 'Chocolate everything'], c: 1 },
+                    { q: 'What do I do when I\'m annoyed?', o: ['Go silent', 'Rant for 20 mins', 'Make sarcastic jokes', 'Start cleaning'], c: 2 },
+                    { q: 'What\'s my most used emoji?', o: ['😂', '🥺', '💀', '😭'], c: 0 },
+                    { q: 'What would I name a pet?', o: ['Mochi', 'Sir Fluffington', 'Baby', 'Nugget'], c: 3 },
+                    { q: 'What\'s my biggest fear?', o: ['Spiders', 'Being alone', 'Horror movies', 'Losing my phone'], c: 3 }
+                ]
+            },
+            deep: {
+                name: 'Soulmate Test 🌙',
+                msg: 'Thank you for knowing the real me. I love you deeply. 💜',
+                questions: [
+                    { q: 'What makes me feel most loved?', o: ['Surprise texts', 'Being listened to', 'Small gifts', 'Quality time together'], c: 1 },
+                    { q: 'What is my biggest dream?', o: ['Travel the world', 'Start a business', 'Build a happy family', 'Make a difference'], c: 2 },
+                    { q: 'When am I most vulnerable?', o: ['Late at night', 'When I\'m sick', 'After an argument', 'When I miss home'], c: 0 },
+                    { q: 'What childhood memory do I treasure most?', o: ['Family vacations', 'Birthday parties', 'Playing with friends', 'Quiet moments with parents'], c: 3 },
+                    { q: 'What do I value most in our relationship?', o: ['Trust', 'Communication', 'Fun', 'Growth together'], c: 0 }
+                ]
+            }
+        };
+
+        function loadPrebuiltQuiz(type) {
+            const quiz = prebuiltQuizzes[type];
+            if (!quiz) return;
+            quizData = { ...quiz, created: Date.now() };
+            showPage('play');
+        }
+
+    </script>
+</body>
+
+</html>
