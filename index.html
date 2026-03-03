@@ -1097,7 +1097,11 @@
                 </div>
 
                 <div id="quizActive" style="display:none;">
-                    <h2 id="partnerLabel"></h2>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <button class="btn btn-secondary" onclick="quitQuiz()"
+                            style="padding:8px 18px; font-size:0.85rem;">← Home</button>
+                        <h2 id="partnerLabel" style="margin:0;"></h2>
+                    </div>
                     <div class="progress-container">
                         <div class="progress-bar" id="progressBar" style="width:0%"></div>
                     </div>
@@ -1293,10 +1297,16 @@
             }
 
             const quiz = { name, questions, msg: customMsg, created: Date.now() };
+
+            // Encode quiz data into URL for cross-browser sharing
+            const quizJSON = JSON.stringify(quiz);
+            const encoded = btoa(unescape(encodeURIComponent(quizJSON)));
+            const link = `${window.location.origin}${window.location.pathname}#quizdata=${encoded}`;
+
+            // Also save locally as backup
             const id = generateId();
             saveQuiz(id, quiz);
 
-            const link = `${window.location.origin}${window.location.pathname}#quiz=${id}`;
             document.getElementById('shareLink').value = link;
             document.getElementById('createForm').style.display = 'none';
             document.getElementById('shareArea').style.display = '';
@@ -1338,27 +1348,39 @@
         }
 
         // ---- PLAY QUIZ ----
-        function checkURLForQuiz() {
+        function decodeQuizFromHash() {
             const hash = window.location.hash;
+            // New format: quiz data encoded in URL
+            if (hash.startsWith('#quizdata=')) {
+                try {
+                    const encoded = hash.replace('#quizdata=', '');
+                    const jsonStr = decodeURIComponent(escape(atob(encoded)));
+                    return JSON.parse(jsonStr);
+                } catch (e) {
+                    console.error('Failed to decode quiz from URL:', e);
+                    return null;
+                }
+            }
+            // Old format: localStorage ID (backward compatible)
             if (hash.startsWith('#quiz=')) {
                 const id = hash.replace('#quiz=', '');
                 const quizzes = JSON.parse(localStorage.getItem('loveQuizzes') || '{}');
-                if (quizzes[id]) {
-                    quizData = quizzes[id];
-                    showPage('play');
-                }
+                if (quizzes[id]) return quizzes[id];
+            }
+            return null;
+        }
+
+        function checkURLForQuiz() {
+            const decoded = decodeQuizFromHash();
+            if (decoded) {
+                quizData = decoded;
+                showPage('play');
             }
         }
 
         function loadQuizFromStorage() {
             if (!quizData) {
-                // Try URL hash
-                const hash = window.location.hash;
-                if (hash.startsWith('#quiz=')) {
-                    const id = hash.replace('#quiz=', '');
-                    const quizzes = JSON.parse(localStorage.getItem('loveQuizzes') || '{}');
-                    if (quizzes[id]) { quizData = quizzes[id]; }
-                }
+                quizData = decodeQuizFromHash();
             }
             if (!quizData) {
                 document.getElementById('quizNotFound').style.display = '';
@@ -1493,6 +1515,14 @@
         function tryAgain() {
             currentQ = 0; score = 0;
             showPage('play');
+        }
+
+        function quitQuiz() {
+            clearInterval(timerInterval);
+            quizData = null;
+            currentQ = 0;
+            score = 0;
+            showPage('home');
         }
 
         // Typing effect
@@ -1679,7 +1709,7 @@
                     { q: 'What do I do when I\'m annoyed?', o: ['Go silent', 'Rant for 20 mins', 'Make sarcastic jokes', 'Start cleaning'], c: 2 },
                     { q: 'What\'s my most used emoji?', o: ['😂', '🥺', '💀', '😭'], c: 0 },
                     { q: 'What would I name a pet?', o: ['Mochi', 'Sir Fluffington', 'Baby', 'Nugget'], c: 3 },
-                    { q: 'What\'s my biggest fear?', o: ['Spiders', 'Being alone', 'Horror movies', 'Losing my phone'], c: 3 }
+                    { q: 'What\'s my biggest fear?', o: ['Spiders', 'Being alone', 'Losing you', 'Losing my phone'], c: 3 }
                 ]
             },
             deep: {
